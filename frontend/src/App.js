@@ -681,7 +681,8 @@ const Contact = () => {
               <Button 
                 type="submit" 
                 disabled={loading}
-                className="w-full bg-amber-500 hover:bg-amber-600 py-6 text-lg"
+                className="w-full bg-amber-500 hover:bg-amber-600 py-6 text-lg relative z-10"
+                style={{ pointerEvents: 'auto' }}
               >
                 {loading ? 'Sending...' : 'Send Message'}
               </Button>
