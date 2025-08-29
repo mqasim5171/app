@@ -466,25 +466,54 @@ const Projects = () => {
 // Project Detail Page
 const ProjectDetail = () => {
   const [project, setProject] = useState(null);
+  const [loading, setLoading] = useState(true);
   const { id } = useParams();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (id) {
       fetchProject();
+    } else {
+      navigate('/projects');
     }
-  }, [id]);
+  }, [id, navigate]);
 
   const fetchProject = async () => {
     try {
+      console.log('Fetching project with ID:', id);
       const response = await axios.get(`${API}/projects/${id}`);
       setProject(response.data);
+      console.log('Project fetched successfully:', response.data);
     } catch (error) {
       console.error('Error fetching project:', error);
+      navigate('/projects'); // Redirect to projects page if project not found
+    } finally {
+      setLoading(false);
     }
   };
 
+  if (loading) {
+    return (
+      <div className="min-h-screen pt-16 flex items-center justify-center">
+        <div className="text-center">
+          <div className="loading-spinner mx-auto mb-4"></div>
+          <p>Loading project...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!project) {
-    return <div className="min-h-screen pt-16 flex items-center justify-center">Loading...</div>;
+    return (
+      <div className="min-h-screen pt-16 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-xl text-gray-600 mb-4">Project not found</p>
+          <Button onClick={() => navigate('/projects')}>
+            Back to Projects
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   return (
