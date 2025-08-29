@@ -769,18 +769,40 @@ const AdminLogin = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  // Check if already logged in
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      navigate('/admin/dashboard');
+    }
+  }, [navigate]);
+
   const handleLogin = async (e) => {
     e.preventDefault();
+    e.stopPropagation();
     setLoading(true);
 
     try {
       const response = await axios.post(`${API}/admin/login`, credentials);
-      localStorage.setItem('token', response.data.token);
-      navigate('/admin/dashboard');
+      console.log('Login successful:', response.data);
+      
+      if (response.data.token) {
+        localStorage.setItem('token', response.data.token);
+        toast({
+          title: "Login successful",
+          description: "Redirecting to dashboard...",
+        });
+        
+        // Small delay to show the toast before navigating
+        setTimeout(() => {
+          navigate('/admin/dashboard');
+        }, 1000);
+      }
     } catch (error) {
+      console.error('Login error:', error);
       toast({
         title: "Login failed",
-        description: "Invalid credentials",
+        description: "Invalid credentials. Please try again.",
         variant: "destructive",
       });
     } finally {
