@@ -858,43 +858,90 @@ const AdminDashboard = () => {
   const [testimonials, setTestimonials] = useState([]);
   const [contacts, setContacts] = useState([]);
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const { toast } = useToast();
 
   useEffect(() => {
     const token = localStorage.getItem('token');
+    console.log('Token check:', token ? 'Token found' : 'No token found');
+    
+    if (!token) {
+      console.log('No token found, redirecting to admin login');
+      navigate('/admin');
+      return;
+    }
+    
+    fetchDashboardData();
+  }, [navigate]);
+
+  const fetchDashboardData = async () => {
+    const token = localStorage.getItem('token');
+    
     if (!token) {
       navigate('/admin');
       return;
     }
-    fetchDashboardData();
-  }, []);
-
-  const fetchDashboardData = async () => {
-    const token = localStorage.getItem('token');
-    const config = { headers: { Authorization: `Bearer ${token}` } };
+    
+    const config = { 
+      headers: { 
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      } 
+    };
 
     try {
+      console.log('Fetching dashboard data...');
+      
       const [statsRes, projectsRes, testimonialsRes, contactsRes] = await Promise.all([
         axios.get(`${API}/admin/dashboard`, config),
-        axios.get(`${API}/projects`),
-        axios.get(`${API}/testimonials`),
+        axios.get(`${API}/projects`), // Public endpoint, no auth needed
+        axios.get(`${API}/testimonials`), // Public endpoint, no auth needed
         axios.get(`${API}/admin/contacts`, config)
       ]);
 
+      console.log('Dashboard data fetched successfully');
       setStats(statsRes.data);
       setProjects(projectsRes.data);
       setTestimonials(testimonialsRes.data);
       setContacts(contactsRes.data);
+      setLoading(false);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
+      
+      if (error.response?.status === 401) {
+        console.log('Unauthorized, clearing token and redirecting');
+        localStorage.removeItem('token');
+        navigate('/admin');
+      } else {
+        toast({
+          title: "Error loading dashboard",
+          description: "Please try refreshing the page",
+          variant: "destructive",
+        });
+      }
+      setLoading(false);
     }
   };
 
   const logout = () => {
     localStorage.removeItem('token');
+    toast({
+      title: "Logged out successfully",
+    });
     navigate('/admin');
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="loading-spinner mx-auto mb-4"></div>
+          <p>Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
