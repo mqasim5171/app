@@ -566,10 +566,12 @@ const Contact = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    e.stopPropagation();
     setLoading(true);
 
     try {
-      await axios.post(`${API}/contact`, formData);
+      const response = await axios.post(`${API}/contact`, formData);
+      console.log('Contact form submitted successfully:', response.data);
       toast({
         title: "Message sent successfully!",
         description: "We'll get back to you within 24 hours.",
@@ -582,6 +584,7 @@ const Contact = () => {
         budget: ''
       });
     } catch (error) {
+      console.error('Contact form submission error:', error);
       toast({
         title: "Error sending message",
         description: "Please try again later.",
@@ -590,6 +593,10 @@ const Contact = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleBudgetChange = (value) => {
+    setFormData({...formData, budget: value});
   };
 
   return (
