@@ -1636,7 +1636,7 @@ const AdminContacts = ({ contacts, setContacts, onUpdate }) => {
 };
 
 // Missing useParams import fix
-import { useParams } from 'react-router-dom';
+// Missing useParams import fix
 
 function App() {
   return (
