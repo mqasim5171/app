@@ -650,7 +650,7 @@ const Contact = () => {
                 </div>
                 <div>
                   <Label htmlFor="budget">Budget Range</Label>
-                  <Select onValueChange={(value) => setFormData({...formData, budget: value})}>
+                  <Select onValueChange={handleBudgetChange} value={formData.budget}>
                     <SelectTrigger className="mt-2">
                       <SelectValue placeholder="Select budget range" />
                     </SelectTrigger>
